@@ -1,0 +1,118 @@
+{{ 'collection-slider.css' | asset_url | stylesheet_tag }}
+
+<section class="category-slider-wrapper" style="padding: 40px 0 0 0; text-align: center;">
+  <h2 style="font-size: 28px; font-weight: bold; margin-bottom: 30px;">Shop By Category</h2>
+
+  <div class="category-slider-container">
+    <div id="category-slider" class="category-slider-track">
+      {% for block in section.blocks %}
+        {% assign collection = block.settings.collection %}
+        {% if collection %}
+          {% assign collection_image = collection.image | image_url: width: 1200 %}
+          {% if collection.image == blank and collection.products_count > 0 %}
+            {% assign collection_image = collection.products.first.featured_image | image_url: width: 1200 %}
+          {% endif %}
+           
+          <div class="category-slide">
+            <div class="category-card" style="background-image: url('{{ collection_image }}');">
+              <div class="collection-overlay"></div>
+              <div class="overlay-content">
+                <h3>{{ block.settings.title }}</h3>
+                <a href="{{ block.settings.link }}">View Collection</a>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <button id="prevBtn-{{ section.id }}" class="category-nav prev">
+      <svg aria-hidden="true" class="icon-caret icon1" viewBox="0 0 10 6">
+        <path d="M9.354.646a.5.5 0 00-.708 0L5 4.293 1.354.646a.5.5 0 00-.708.708l4 4a.5.5 0 00.708 0l4-4a.5.5 0 000-.708z" fill="currentColor"></path>
+      </svg>
+    </button>
+
+    <button id="nextBtn-{{ section.id }}" class="category-nav next">
+      <svg aria-hidden="true" class="icon-caret icon2" viewBox="0 0 10 6">
+        <path d="M9.354.646a.5.5 0 00-.708 0L5 4.293 1.354.646a.5.5 0 00-.708.708l4 4a.5.5 0 00.708 0l4-4a.5.5 0 000-.708z" fill="currentColor"></path>
+      </svg>
+    </button>
+  </div>
+
+  {% if section.settings.button != blank %}
+    <div class="btn">
+      <a href="{{ section.settings.button }}">Shop All</a>
+    </div>
+  {% endif %}
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const sectionId = '{{ section.id }}';
+      const slider = document.getElementById('category-slider');
+      const nextBtn = document.getElementById(`nextBtn-${sectionId}`);
+      const prevBtn = document.getElementById(`prevBtn-${sectionId}`);
+      const slide = slider.querySelector('.category-slide');
+      const cardWidth = slide.offsetWidth + 20;
+
+      let scrollPos = 0;
+
+      nextBtn.addEventListener('click', () => {
+        const maxScroll = slider.scrollWidth - slider.clientWidth;
+        scrollPos += cardWidth;
+        if (scrollPos > maxScroll) scrollPos = maxScroll;
+        slider.style.transform = `translateX(-${scrollPos}px)`;
+      });
+
+      prevBtn.addEventListener('click', () => {
+        scrollPos -= cardWidth;
+        if (scrollPos < 0) scrollPos = 0;
+        slider.style.transform = `translateX(-${scrollPos}px)`;
+      });
+    });
+  </script>
+  
+</section>
+
+{% schema %}
+{
+  "name": "Category Slider",
+  "settings": [
+    {
+      "type": "url",
+      "label": "Button URL",
+      "id": "button"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title",
+          "default": "Category Name"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Category Link"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Collection"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Category Slider",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
